@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sports Bikes — Bike Info</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --red: #e01010;
+      --dark-red: #9b0000;
+      --black: #0a0a0a;
+      --card-bg: #141414;
+      --white: #f5f5f5;
+      --text-muted: #888;
+      --border: rgba(255,255,255,0.08);
+    }
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Barlow', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 5%;
+      background: rgba(10,10,10,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(224,16,16,0.25);
+    }
+    .nav-logo { font-family:'Bebas Neue',sans-serif; font-size:1.8rem; letter-spacing:3px; color:var(--red); text-decoration:none; }
+    .nav-links { display:flex; gap:24px; align-items:center; list-style:none; }
+    .nav-links a { text-decoration:none; color:var(--white); font-weight:600; font-size:0.85rem; letter-spacing:1px; text-transform:uppercase; transition:color 0.3s; }
+    .nav-links a:hover { color:var(--red); }
+    .nav-btn { background:var(--red); color:var(--white)!important; padding:7px 18px; border-radius:4px; }
+    .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; }
+    .hamburger span { width:24px; height:2px; background:var(--white); border-radius:2px; }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      background: linear-gradient(135deg, #1a0000 0%, #0a0a0a 60%);
+      padding: 60px 6% 50px;
+      border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .page-header::before {
+      content:'';
+      position:absolute; top:-80px; right:-80px;
+      width:400px; height:400px;
+      background: radial-gradient(circle, rgba(224,16,16,0.12) 0%, transparent 70%);
+      border-radius:50%;
+    }
+    .breadcrumb { font-size:0.75rem; letter-spacing:2px; color:var(--text-muted); text-transform:uppercase; margin-bottom:12px; }
+    .breadcrumb a { color:var(--red); text-decoration:none; }
+    .page-header h1 { font-family:'Bebas Neue',sans-serif; font-size:clamp(2.5rem,6vw,5rem); letter-spacing:4px; }
+    .page-header h1 span { color:var(--red); }
+    .page-header p { color:var(--text-muted); margin-top:10px; font-size:1rem; max-width:500px; }
+
+    /* ── TABLE WRAPPER ── */
+    .table-section { padding: 50px 4%; }
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+
+    table {
+      width: 100%; border-collapse: collapse;
+      background: var(--card-bg);
+      min-width: 700px;
+    }
+    thead th {
+      background: var(--red);
+      color: var(--white);
+      padding: 14px 16px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      text-align: center;
+      border: none;
+    }
+    tbody td {
+      padding: 13px 16px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+    tbody tr:hover { background: rgba(224,16,16,0.07); transition: background 0.2s; }
+
+    .bike-link {
+      color: var(--red);
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: opacity 0.2s;
+    }
+    .bike-link:hover { opacity: 0.75; }
+    .bike-link::after { content:'🔍'; font-size:0.8rem; }
+
+    /* ── MODAL ── */
+    .modal {
+      display: none;
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(0,0,0,0.92);
+      backdrop-filter: blur(6px);
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+    .modal.active { display: flex; }
+
+    .modal-box {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid rgba(224,16,16,0.3);
+      border-radius: 14px;
+      padding: 24px;
+      max-width: 700px;
+      width: 92%;
+      animation: popIn 0.3s ease;
+    }
+    @keyframes popIn { from { opacity:0; transform:scale(0.92); } to { opacity:1; transform:scale(1); } }
+
+    .modal-img-wrap {
+      position: relative;
+      background: #1a1a1a;
+      border-radius: 10px;
+      overflow: hidden;
+      aspect-ratio: 16/9;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-img-wrap img {
+      max-width: 100%; max-height: 100%;
+      object-fit: contain;
+      transition: opacity 0.3s;
+    }
+
+    .modal-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+    }
+    .modal-title span { color: var(--red); }
+
+    .modal-specs {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 12px; margin-top: 16px;
+    }
+    .spec-item {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      text-align: center;
+    }
+    .spec-val { font-family:'Bebas Neue',sans-serif; font-size:1.3rem; color:var(--red); }
+    .spec-label { font-size:0.7rem; color:var(--text-muted); letter-spacing:1px; text-transform:uppercase; }
+
+    .modal-nav {
+      display: flex; justify-content: center; align-items: center;
+      gap: 16px; margin-top: 14px;
+    }
+    .modal-nav button {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      color: var(--white);
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      font-size: 1.1rem; cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .modal-nav button:hover { background: var(--red); border-color: var(--red); }
+    .modal-counter { font-size: 0.8rem; color: var(--text-muted); }
+
+    .close-btn {
+      position: absolute;
+      top: 14px; right: 16px;
+      background: rgba(255,255,255,0.08);
+      border: none; color: var(--white);
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      font-size: 1.2rem; cursor: pointer;
+      transition: background 0.2s;
+    }
+    .close-btn:hover { background: var(--red); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #0d0d0d;
+      border-top: 1px solid var(--border);
+      padding: 24px 6%;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    footer .logo { font-family:'Bebas Neue',sans-serif; font-size:1.3rem; letter-spacing:3px; color:var(--red); }
+    footer p { font-size:0.78rem; color:var(--text-muted); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .nav-links { display:none; flex-direction:column; position:absolute; top:60px; left:0; right:0;
+        background:rgba(10,10,10,0.98); padding:16px 5%; gap:14px; border-bottom:1px solid rgba(224,16,16,0.2); }
+      .nav-links.open { display:flex; }
+      .hamburger { display:flex; }
+      .modal-specs { grid-template-columns: repeat(2,1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="index.html" class="nav-logo">BIKE INFO</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="contact.html">About & Contact</a></li>
+      <li><a href="miniproject1.html" class="nav-btn">Sign In</a></li>
+    </ul>
+    <div class="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="breadcrumb"><a href="index.html">Home</a> / Sports Bikes</div>
+    <h1>SPORTS <span>BIKES</span></h1>
+    <p>Top 20 performance machines available in India — click any bike name to see images.</p>
+  </div>
+
+  <!-- TABLE -->
+  <section class="table-section">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Model</th>
+            <th>Year (India)</th>
+            <th>Top Speed</th>
+            <th>Mileage</th>
+            <th>Price (₹)</th>
+          </tr>
+        </thead>
+        <tbody id="bikeTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- MODAL -->
+  <div class="modal" id="modal" onclick="handleModalClick(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <button class="close-btn" onclick="closeModal()">✕</button>
+      <div class="modal-title" id="modalTitle">Bike Name</div>
+      <div class="modal-img-wrap">
+        <img id="modalImg" src="" alt="Bike Image">
+      </div>
+      <div class="modal-nav">
+        <button onclick="changeImg(-1)">‹</button>
+        <span class="modal-counter" id="imgCounter">1 / 1</span>
+        <button onclick="changeImg(1)">›</button>
+      </div>
+      <div class="modal-specs" id="modalSpecs"></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="logo">BIKE INFO</div>
+    <p>© 2025 Bike Info · All Rights Reserved</p>
+  </footer>
+
+  <script>
+    // ── Bike Data with real search-safe image URLs from Wikipedia/Wikimedia ──
+    const bikes = [
+      {
+        name: "Bajaj Pulsar RS200",
+        year: 2015, speed: 140, mileage: 35, price: "1.72 Lakh",
+        images: [
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Bajaj_Pulsar_RS_200_Red.jpg/1280px-Bajaj_Pulsar_RS_200_Red.jpg",
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Bajaj_Pulsar_RS200.jpg/1280px-Bajaj_Pulsar_RS200.jpg"
+        ]
+      },
+      {
+        name: "Yamaha R15 V4",
+        year: 2021, speed: 150, mileage: 45, price: "1.84 Lakh",
+        images: [
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/2022_Yamaha_YZF-R15_V4_-_Racing_Blue.jpg/1280px-2022_Yamaha_YZF-R15_V4_-_Racing_Blue.jpg"
+        ]
+      },
+      {
+        name: "KTM RC 200",
+        year: 2014, speed: 140, mileage: 34, price: "2.18 Lakh",
+        images: [
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/2014_KTM_RC_200.jpg/1280px-2014_KTM_RC_200.jpg"
+        ]
+      },
+      {
+        name: "TVS Apache RR 310",
+        year: 2017, speed: 160, mileage: 30, price: "2.72 Lakh",
+        images: [
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/TVS_Apache_RR_310_-_left_side.jpg/1280px-TVS_Apache_RR_310_-_left_side.jpg"
+        ]
+      },
+      {
+        name: "KTM RC 390",
+        year: 2014, speed: 170, mileage: 28, price: "3.18 Lakh",
+        images: [
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/KTM_RC_390_2014_-_side_profile.jpg/1280px-KTM_RC_390_2014_-_side_profile.jpg"
+        ]
+      },
+      {
+        name: "Kawasaki Ninja 300",
+        year: 2013, speed: 182, mileage: 28, price: "3.43 Lakh",
+        images: [
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Kawasaki_Ninja_300.jpg/1280px-Kawasaki_Ninja_300.jpg"
+        ]
+      },
+      {
+        name: "Kawasaki Ninja 650",
+        year: 2017, speed: 210, mileage: 22, price: "7.27 Lakh",
+        images: [
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/2020_Kawasaki_Ninja_650.jpg/1280px-2020_Kawasaki_Ninja_650.jpg"
+        ]
+      },
+      {
+        name: "Honda CBR650R",
+        year: 2019, speed: 240, mileage: 20, price: "8.89 Lakh",
+        images: [
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/2019_Honda_CBR650R.jpg/1280px-2019_Honda_CBR650R.jpg"
+        ]
+      },
+      {
+        name: "Suzuki Hayabusa",
+        year: 2021, speed: 299, mileage: 18, price: "16.90 Lakh",
+        images: [
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Suzuki_Hayabusa_2021.jpg/1280px-Suzuki_Hayabusa_2021.jpg"
+        ]
+      },
+      {
+        name: "BMW S 1000 RR",
+        year: 2019, speed: 303, mileage: 15, price: "20.75 Lakh",
+        images: [
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/BMW_S_1000_RR_2019_-_Motorrad.jpg/1280px-BMW_S_1000_RR_2019_-_Motorrad.jpg"
+        ]
+      },
+      {
+        name: "Ducati Panigale V2",
+        year: 2020, speed: 270, mileage: 15, price: "20.27 Lakh",
+        images: [
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Ducati_Panigale_V2_2020.jpg/1280px-Ducati_Panigale_V2_2020.jpg"
+        ]
+      },
+      {
+        name: "Ducati Panigale V4",
+        year: 2018, speed: 299, mileage: 12, price: "27.41 Lakh",
+        images: [
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Ducati_Panigale_V4_-_2018.jpg/1280px-Ducati_Panigale_V4_-_2018.jpg"
+        ]
+      },
+      {
+        name: "Kawasaki ZX-10R",
+        year: 2021, speed: 299, mileage: 12, price: "16.31 Lakh",
+        images: [
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Kawasaki_ZX-10R_2021.jpg/1280px-Kawasaki_ZX-10R_2021.jpg"
+        ]
+      },
+      {
+        name: "Honda CBR1000RR-R Fireblade",
+        year: 2020, speed: 299, mileage: 14, price: "23.11 Lakh",
+        images: [
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/2020_Honda_CBR1000RR-R_Fireblade.jpg/1280px-2020_Honda_CBR1000RR-R_Fireblade.jpg"
+        ]
+      },
+      {
+        name: "Aprilia RSV4 1100 Factory",
+        year: 2019, speed: 305, mileage: 12, price: "23.69 Lakh",
+        images: [
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Aprilia_RSV4_Factory_2021.jpg/1280px-Aprilia_RSV4_Factory_2021.jpg"
+        ]
+      },
+      {
+        name: "MV Agusta F3 800",
+        year: 2013, speed: 240, mileage: 16, price: "19.73 Lakh",
+        images: [
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/MV_Agusta_F3_800_2013.jpg/1280px-MV_Agusta_F3_800_2013.jpg"
+        ]
+      },
+      {
+        name: "Triumph Daytona Moto2 765",
+        year: 2020, speed: 260, mileage: 18, price: "16.95 Lakh",
+        images: [
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Triumph_Daytona_Moto2_765.jpg/1280px-Triumph_Daytona_Moto2_765.jpg"
+        ]
+      },
+      {
+        name: "Suzuki GSX-R1000R",
+        year: 2017, speed: 299, mileage: 15, price: "19.81 Lakh",
+        images: [
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Suzuki_GSX-R1000R_2017.jpg/1280px-Suzuki_GSX-R1000R_2017.jpg"
+        ]
+      },
+      {
+        name: "Kawasaki Ninja H2",
+        year: 2015, speed: 337, mileage: 12, price: "79.90 Lakh",
+        images: [
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Kawasaki_Ninja_H2_2015_Tokyo.jpg/1280px-Kawasaki_Ninja_H2_2015_Tokyo.jpg"
+        ]
+      },
+      {
+        name: "Ducati Superleggera V4",
+        year: 2020, speed: 320, mileage: 10, price: "1.12 Crore",
+        images: [
+          "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Ducati_Superleggera_V4_2020.jpg/1280px-Ducati_Superleggera_V4_2020.jpg"
+        ]
+      }
+    ];
+
+    // Fallback image for any broken links
+    const FALLBACK = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Camponotus_flavomarginatus_ant.jpg/320px-Camponotus_flavomarginatus_ant.jpg";
+
+    // Build table
+    const tbody = document.getElementById('bikeTable');
+    bikes.forEach((b, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${i+1}</td>
+        <td><a class="bike-link" onclick="openModal(${i})">${b.name}</a></td>
+        <td>${b.year}</td>
+        <td>${b.speed} km/h</td>
+        <td>${b.mileage} kmpl</td>
+        <td>₹ ${b.price}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    // Modal logic
+    let currentBike = 0, currentImgIdx = 0;
+
+    function openModal(bikeIdx) {
+      currentBike = bikeIdx;
+      currentImgIdx = 0;
+      const b = bikes[bikeIdx];
+      document.getElementById('modalTitle').innerHTML = b.name.replace(/(\w+)$/, '<span>$1</span>');
+      document.getElementById('modalSpecs').innerHTML = `
+        <div class="spec-item"><div class="spec-val">${b.speed}</div><div class="spec-label">Top Speed km/h</div></div>
+        <div class="spec-item"><div class="spec-val">${b.mileage}</div><div class="spec-label">Mileage kmpl</div></div>
+        <div class="spec-item"><div class="spec-val">₹${b.price}</div><div class="spec-label">Price</div></div>
+      `;
+      updateImg();
+      document.getElementById('modal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function updateImg() {
+      const b = bikes[currentBike];
+      const img = document.getElementById('modalImg');
+      img.style.opacity = 0;
+      img.src = b.images[currentImgIdx];
+      img.onload = () => { img.style.opacity = 1; };
+      img.onerror = () => { img.src = `https://placehold.co/800x450/1a1a1a/e01010?text=${encodeURIComponent(b.name)}`; img.style.opacity = 1; };
+      document.getElementById('imgCounter').textContent = `${currentImgIdx+1} / ${b.images.length}`;
+    }
+
+    function changeImg(dir) {
+      const b = bikes[currentBike];
+      currentImgIdx = (currentImgIdx + dir + b.images.length) % b.images.length;
+      updateImg();
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function handleModalClick(e) {
+      if (e.target === document.getElementById('modal')) closeModal();
+    }
+
+    // Keyboard support
+    document.addEventListener('keydown', e => {
+      if (!document.getElementById('modal').classList.contains('active')) return;
+      if (e.key === 'Escape') closeModal();
+      if (e.key === 'ArrowLeft') changeImg(-1);
+      if (e.key === 'ArrowRight') changeImg(1);
+    });
+  </script>
+</body>
+</html>
